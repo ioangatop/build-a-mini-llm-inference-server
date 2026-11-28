@@ -60,3 +60,8 @@ def sample_from_probs(probs, rng):
     token_id = rng.choice(vocab_size, p=probs)
     return int(token_id)
 
+# Step 6 - greedy_select
+def greedy_select(logits):
+    """Returns the index of the maximum logit (ties -> lowest index)"""
+    return np.argmax(logits)
+
