@@ -33,3 +33,23 @@ def top_k_filter(logits, k):
     filtered_logirs = np.where(logits < threshold, -np.inf, logits)
     return filtered_logirs
 
+# Step 4 - top_p_filter
+def top_p_filter(logits, p):
+    """Keep the smallest set of tokens whose cumulative probability reaches p."""
+    if p >= 1.0:
+        return logits
+
+    # get the scores and the sorted indices and values
+    probs = stable_softmax(logits)
+    sorted_indices = np.argsort(-probs, axis=-1)
+    sorted_probs = np.take_along_axis(probs, sorted_indices, axis=-1)
+
+    # compute the prefix sum and keep the token crossing the threshold
+    prefix_sum = np.cumsum(sorted_probs, axis=-1)
+    sorted_mask = prefix_sum - sorted_probs >= p
+
+    # map the mask back to the original token positions
+    mask = np.zeros_like(logits, dtype=bool)
+    np.put_along_axis(mask, sorted_indices, sorted_mask, axis=-1)
+    return np.where(mask, -np.inf, logits)
+
