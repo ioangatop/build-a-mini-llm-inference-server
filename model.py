@@ -20,3 +20,16 @@ def apply_temperature(logits, temperature):
 
     return logits / temperature
 
+# Step 3 - top_k_filter
+import numpy as np
+
+def top_k_filter(logits, k):
+    """Mask logits outside the top-k per row to -inf."""
+    if k >= logits.shape[-1]:
+        return logits
+
+    partitioned_logits = np.partition(logits, -k, axis=-1)
+    threshold = partitioned_logits[..., -k, None]
+    filtered_logirs = np.where(logits < threshold, -np.inf, logits)
+    return filtered_logirs
+
